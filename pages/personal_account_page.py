@@ -24,3 +24,9 @@ class PersonalAccountPage(BasePage):
 
     def wait_for_logout(self):
         self.wait_for_url_contains("login")
+    
+    def wait_for_account_page_load(self):
+        # Ждем загрузки страницы личного кабинета
+        WebDriverWait(self.driver, 15).until(
+            EC.presence_of_element_located(PersonalAccountLocators.PROFILE_LINK)
+        )

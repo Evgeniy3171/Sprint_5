@@ -1,5 +1,4 @@
 import pytest
-import time
 from pages.main_page import MainPage
 from pages.personal_account_page import PersonalAccountPage
 from pages.login_page import LoginPage
@@ -7,6 +6,7 @@ from pages.registration_page import RegistrationPage
 from utils.data import generate_email, generate_password, generate_name
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from utils.locators import MainPageLocators
 
 @pytest.mark.usefixtures('driver')
 class TestPersonalAccount:
@@ -34,8 +34,10 @@ class TestPersonalAccount:
             EC.url_contains("stellarburgers")
         )
         
-        # Добавляем небольшую задержку для стабилизации
-        time.sleep(2)
+        # Ждем, пока станет доступна кнопка личного кабинета
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(MainPageLocators.PERSONAL_ACCOUNT_BUTTON)
+        )
         
         # Затем переходим в личный кабинет
         main_page.click_personal_account_button()
@@ -46,12 +48,10 @@ class TestPersonalAccount:
         )
         
         personal_account_page = PersonalAccountPage(driver)
+        personal_account_page.wait_for_account_page_load()
         
-        # Сохраняем скриншот для отладки
-        driver.save_screenshot("personal_account_debug.png")
-        
-        # Проверяем видимость профиля с увеличенным временем ожидания
-        assert personal_account_page.is_profile_visible(15)
+        # Проверяем видимость профиля
+        assert personal_account_page.is_profile_visible()
 
     def test_go_from_personal_account_to_constructor(self, driver):
         # Регистрируем и логинимся
@@ -72,7 +72,11 @@ class TestPersonalAccount:
         WebDriverWait(driver, 10).until(
             EC.url_contains("stellarburgers")
         )
-        time.sleep(2)
+        
+        # Ждем, пока станет доступна кнопка личного кабинета
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(MainPageLocators.PERSONAL_ACCOUNT_BUTTON)
+        )
         
         main_page.click_personal_account_button()
         
@@ -81,7 +85,14 @@ class TestPersonalAccount:
             EC.url_contains("account")
         )
         
+        personal_account_page = PersonalAccountPage(driver)
+        personal_account_page.wait_for_account_page_load()
+        
         # Возвращаемся в конструктор через кнопку "Конструктор"
+        # Ждем, пока станет доступна кнопка конструктора
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(MainPageLocators.CONSTRUCTOR_BUTTON)
+        )
         main_page.click_constructor_button()
         
         # Ждем возврата на главную страницу
@@ -110,7 +121,11 @@ class TestPersonalAccount:
         WebDriverWait(driver, 10).until(
             EC.url_contains("stellarburgers")
         )
-        time.sleep(2)
+        
+        # Ждем, пока станет доступна кнопка личного кабинета
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(MainPageLocators.PERSONAL_ACCOUNT_BUTTON)
+        )
         
         main_page.click_personal_account_button()
         
@@ -119,7 +134,14 @@ class TestPersonalAccount:
             EC.url_contains("account")
         )
         
+        personal_account_page = PersonalAccountPage(driver)
+        personal_account_page.wait_for_account_page_load()
+        
         # Возвращаемся на главную через логотип
+        # Ждем, пока станет доступен логотип
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(MainPageLocators.LOGO)
+        )
         main_page.click_logo()
         
         # Ждем возврата на главную страницу
